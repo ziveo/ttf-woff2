@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ttf-woff2 — TTF/OTF to WOFF2: Smallest Files, Fastest Compression</title>
+  <meta name="description" content="Smallest WOFF2 files, fastest compression — lossless TTF &amp; OTF to WOFF2 converter, font metadata inspector, variable preview &amp; glyph SVGs in Rust WASM." />
+  <meta name="keywords" content="ttf to woff2, otf to woff2, woff2 converter, smallest woff2, fastest woff2 compression, font converter, font inspector, inspect font, font metadata, variable font axes, webassembly font converter, rust wasm, variable font preview, glyph svg inspector, client-side font tool" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://ziveo.github.io/ttf-woff2/" />
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#f6f8fa" media="(prefers-color-scheme: light)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ttf-woff2" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ziveo.github.io/ttf-woff2/" />
+  <meta property="og:site_name" content="ttf-woff2" />
+  <meta property="og:title" content="ttf-woff2 — TTF/OTF to WOFF2: Smallest Files, Fastest Compression" />
+  <meta property="og:description" content="Smallest WOFF2 files, fastest compression — lossless TTF &amp; OTF to WOFF2 converter, font metadata inspector, variable preview &amp; glyph SVGs in Rust WASM." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ttf-woff2 — TTF/OTF to WOFF2: Smallest Files, Fastest Compression" />
+  <meta name="twitter:description" content="Smallest WOFF2 files, fastest compression — lossless TTF &amp; OTF to WOFF2 converter, font metadata inspector, variable preview &amp; glyph SVGs in Rust WASM." />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="modulepreload" href="./src/browser.mjs" />
+  <link rel="modulepreload" href="./wasm/ttf_woff2.js" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "ttf-woff2",
+      "softwareVersion": "1.0.0",
+      "url": "https://ziveo.github.io/ttf-woff2/",
+      "description": "Smallest WOFF2 files, fastest compression — lossless, in-browser TTF & OTF to WOFF2 font converter, variable font previewer, metadata inspector, and glyph SVG viewer powered by Rust WebAssembly (WASM, Q11 Brotli + SIMD128).",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires WebAssembly",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "license": "https://opensource.org/licenses/MIT",
+      "featureList": [
+        "Lossless TTF and OTF to WOFF2 conversion",
+        "Brotli Q11 font compression with WASM SIMD128",
+        "Live variable font preview with axis sliders",
+        "Font metadata inspection (inspectFont JSON)",
+        "Glyph outline SVG path viewer",
+        "100% client-side privacy with zero server uploads"
+      ]
+    }
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1c222b;
+      --surface-inset: #090d13;
+      --border: #2b3340;
+      --border-strong: #3d4859;
+      --control-border: #6e7681;
+      --text: #e6edf3;
+      --code-text: #c9d1d9;
+      --code-bg: rgba(110, 118, 129, 0.2);
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --accent-soft: rgba(88, 166, 255, 0.12);
+      --accent-soft-strong: rgba(88, 166, 255, 0.18);
+      --accent-active-text: #ffffff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #ff7b72;
+      --error-text: #ffb4ae;
+      --glyph-fill: #e6edf3;
+      --glyph-stroke: #58a6ff;
+      --glyph-baseline: rgba(88, 166, 255, 0.45);
+      --glyph-origin: rgba(139, 148, 158, 0.3);
+      --glyph-advance: rgba(63, 185, 80, 0.4);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-2: #f3f5f8;
+      --surface-inset: #f8fafc;
+      --border: #d0d7de;
+      --border-strong: #afb8c1;
+      --control-border: #768390;
+      --text: #1f2328;
+      --code-text: #24292f;
+      --code-bg: rgba(175, 184, 193, 0.24);
+      --muted: #59636e;
+      --accent: #0969da;
+      --accent-soft: rgba(9, 105, 218, 0.1);
+      --accent-soft-strong: rgba(9, 105, 218, 0.16);
+      --accent-active-text: #0550ae;
+      --success: #116329;
+      --warning: #7d4e00;
+      --danger: #b41d29;
+      --error-text: #82071e;
+      --glyph-fill: #1f2328;
+      --glyph-stroke: #0969da;
+      --glyph-baseline: rgba(9, 105, 218, 0.45);
+      --glyph-origin: rgba(89, 99, 110, 0.35);
+      --glyph-advance: rgba(26, 127, 55, 0.45);
+    }
+    * { box-sizing: border-box; }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 1000;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus-visible {
+      left: 16px;
+    }
+    body {
+      margin: 0;
+      padding: 20px 24px 40px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--ui);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    code, pre {
+      font-family: var(--mono);
+      font-size: max(0.875rem, 0.92em);
+    }
+    code {
+      background: var(--code-bg);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+    .shell { max-width: 1280px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: block;
+      flex-shrink: 0;
+    }
+    .title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.375rem; }
+    .subtitle { margin: 2px 0 0; font-size: 0.9375rem; color: var(--muted); }
+    .nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .badge-ready { background: rgba(63, 185, 80, 0.15); color: var(--success); border-color: rgba(63, 185, 80, 0.35); }
+    .error-banner {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(248, 81, 73, 0.14);
+      border: 1px solid rgba(248, 81, 73, 0.4);
+      color: var(--error-text);
+    }
+    .hidden { display: none !important; }
+    .grid {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-width: 0; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      min-width: 0;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-header h2 { margin: 0; font-size: 1.0625rem; }
+    .meta { font-size: 0.875rem; color: var(--muted); }
+    .drop-zone {
+      border: 1.5px dashed var(--control-border);
+      border-radius: 10px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--surface-2);
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .samples { display: grid; gap: 8px; margin-top: 12px; }
+    .sample-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .sample-btn:hover { border-color: var(--border-strong); }
+    .sample-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+    .save-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8125rem;
+    }
+    .saved-section {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .saved-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .saved-header h3 {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .link-btn:hover { color: var(--danger); }
+    .saved-list { display: grid; gap: 6px; }
+    .saved-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px;
+      align-items: stretch;
+    }
+    .saved-item .sample-btn { min-width: 0; gap: 8px; }
+    .saved-item-text { min-width: 0; overflow: hidden; }
+    .saved-title {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .icon-remove {
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .icon-remove:hover { border-color: var(--danger); color: var(--danger); }
+    .control-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .mono { font-family: var(--mono); color: var(--text); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); margin: 4px 0 10px; }
+    .btn-stack { display: grid; gap: 8px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn {
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--control-border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-converting {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+      animation: spin 0.75s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .btn-primary { background: #2563eb; border-color: transparent; color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: #1d4ed8; }
+    .btn-success { background: #238636; border-color: transparent; color: #fff; }
+    .btn-success:hover:not(:disabled) { background: #1a7f37; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .stat span { display: block; font-size: 0.875rem; color: var(--muted); }
+    .stat strong { font-family: var(--mono); font-size: 0.9375rem; }
+    .cli-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      color: var(--code-text);
+      max-width: 100%;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--control-border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .seg button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      min-height: 28px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg button.active { background: #2563eb; color: #fff; }
+    .seg button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .preview-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .preview-box {
+      min-height: 140px;
+      padding: 18px;
+      border-radius: 8px;
+      background: var(--surface-inset);
+      border: 1px solid var(--control-border);
+      font-size: 38px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .preview-box:focus { border-color: var(--accent); }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0;
+    }
+    .meta-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .meta-cell.wide { grid-column: 1 / -1; }
+    .meta-cell dt { font-size: 0.875rem; color: var(--muted); }
+    .meta-cell dd { margin: 2px 0 0; font-size: 0.9375rem; word-break: break-word; }
+    details.json-wrap { margin-top: 10px; min-width: 0; max-width: 100%; }
+    details.json-wrap summary { cursor: pointer; font-size: 0.875rem; color: var(--muted); }
+    pre.json-out {
+      margin: 8px 0 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      max-width: 100%;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: var(--code-text);
+    }
+    .glyph-layout {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .glyph-svg {
+      width: 100%;
+      aspect-ratio: 1;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+    .glyph-metrics {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .glyph-metrics strong { color: var(--text); font-family: var(--mono); }
+    .glyph-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .glyph-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      border: 1px solid var(--control-border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+    .glyph-btn:hover { border-color: var(--border-strong); }
+    .glyph-btn.active { border-color: var(--accent); background: var(--accent-soft-strong); color: var(--accent-active-text); }
+    .char-input {
+      width: 60px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--control-border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.9375rem;
+      text-align: center;
+    }
+    .faq-section {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .faq-section h2 {
+      margin: 0 0 12px;
+      font-size: 1.0625rem;
+      color: var(--text);
+    }
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+    .faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .faq-item[open] {
+      border-color: var(--border-strong);
+    }
+    .faq-item summary {
+      cursor: pointer;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text);
+      list-style-position: outside;
+      margin-left: 14px;
+    }
+    .faq-item summary:hover {
+      color: var(--accent);
+    }
+    .faq-item p {
+      margin: 8px 0 2px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .site-footer {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    .site-footer h2 {
+      margin: 0 0 6px;
+      font-size: 0.9375rem;
+      color: var(--text);
+    }
+    .site-footer p { margin: 0; }
+    .site-footer a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .site-footer a:hover { text-decoration-thickness: 2px; }
+    .noscript-banner {
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(248, 81, 73, 0.14);
+      border: 1px solid rgba(248, 81, 73, 0.4);
+      color: var(--error-text);
+    }
+    @media (max-width: 960px) {
+      .grid, .glyph-layout, .faq-grid, .site-footer { grid-template-columns: minmax(0, 1fr); }
+      .meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (forced-colors: active) {
+      .btn-primary, .btn-success, .seg button.active, .sample-btn.active, .glyph-btn.active, .badge {
+        border: 1px solid ButtonText;
+        forced-color-adjust: auto;
+      }
+      .seg button.active, .sample-btn.active, .glyph-btn.active {
+        outline: 2px solid Highlight;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("ttf-woff2-theme");
+        const mode = saved === "light" || saved === "dark" ? saved : "system";
+        const resolved = mode === "system"
+          ? (window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")
+          : mode;
+        document.documentElement.dataset.themeMode = mode;
+        document.documentElement.dataset.theme = resolved;
+      } catch {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="shell">
+    <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="./icons/icon.svg" alt="" width="42" height="42" aria-hidden="true" />
+        <div>
+          <div class="title-row">
+            <h1>ttf-woff2 · TTF/OTF to WOFF2 Converter</h1>
+            <span class="badge badge-ready">Lossless · 100% Local</span>
+          </div>
+          <p class="subtitle">Smallest WOFF2 files, fastest compression — lossless conversion, live preview, and font inspection right in your browser with zero uploads.</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary controls">
+        <div id="theme-switcher" class="seg" role="group" aria-label="Color theme">
+          <button type="button" data-theme-mode="system" aria-pressed="true">System</button>
+          <button type="button" data-theme-mode="light" aria-pressed="false"><span aria-hidden="true">☀</span> Light</button>
+          <button type="button" data-theme-mode="dark" aria-pressed="false"><span aria-hidden="true">☾</span> Dark</button>
+        </div>
+        <button id="install-btn" class="badge hidden" type="button" style="cursor:pointer;">Install App</button>
+      </nav>
+    </header>
+
+    <noscript>
+      <div class="noscript-banner" role="alert">
+        JavaScript and WebAssembly are required to convert and inspect fonts in your browser. You can also use the CLI locally with <code>npx ttf-woff2 ./Lato-Regular.ttf</code>.
+      </div>
+    </noscript>
+
+    <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+    <main id="main-content" tabindex="-1" class="grid">
+      <div class="col">
+        <section class="card" aria-labelledby="sec-input">
+          <div class="card-header">
+            <h2 id="sec-input">1. Font Input</h2>
+            <span id="active-file-label" class="meta">None</span>
+          </div>
+          <input id="file-input" type="file" accept=".ttf,.otf" hidden />
+          <div id="drop-zone" class="drop-zone" tabindex="0" role="button">
+            <strong>Drop a <code>.ttf</code> or <code>.otf</code> file here</strong>
+            <div class="meta">or click to browse</div>
+          </div>
+          <div id="save-bar" class="save-row hidden">
+            <span id="save-hint" class="meta">Stored only in this browser</span>
+            <button id="save-font-btn" class="btn btn-sm" type="button">Save in browser</button>
+          </div>
+          <div id="samples" class="samples" role="group" aria-label="Sample fonts"></div>
+          <div id="saved-section" class="saved-section hidden">
+            <div class="saved-header">
+              <h3 id="saved-heading">Saved in Browser</h3>
+              <button id="clear-saved-btn" class="link-btn" type="button">Clear all</button>
+            </div>
+            <div id="saved-list" class="saved-list" role="group" aria-labelledby="saved-heading"></div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="sec-convert">
+          <div class="card-header">
+            <h2 id="sec-convert">2. Convert to WOFF2</h2>
+            <span class="meta">Max compression</span>
+          </div>
+          <div class="control-row">
+            <span>Compression</span>
+            <span class="mono">Brotli Q11 (Lossless)</span>
+          </div>
+          <div class="btn-stack">
+            <button id="convert-btn" class="btn btn-primary" type="button" disabled>Convert to WOFF2</button>
+            <div class="btn-row">
+              <button id="download-btn" class="btn btn-success" type="button" disabled>Download .woff2</button>
+              <button id="copy-css-btn" class="btn" type="button" disabled>Copy @font-face CSS</button>
+            </div>
+          </div>
+          <div id="stats" class="stats hidden" aria-live="polite">
+            <div class="stat"><span>Original</span><strong id="stat-orig">—</strong></div>
+            <div class="stat"><span>WOFF2</span><strong id="stat-woff2" style="color:var(--accent);">—</strong></div>
+            <div class="stat"><span>Saved</span><strong id="stat-saved" style="color:var(--success);">—</strong></div>
+            <div class="stat"><span>Time</span><strong id="stat-time">—</strong></div>
+          </div>
+          <pre id="cli-snippet" class="cli-box">npx ttf-woff2 ./Lato-Regular.ttf</pre>
+        </section>
+      </div>
+
+      <div class="col">
+        <section class="card" aria-labelledby="preview-title">
+          <div class="card-header">
+            <div>
+              <h2 id="preview-title">3. Live Preview</h2>
+              <div id="preview-sub" class="meta">Select a font to preview</div>
+            </div>
+            <div class="seg" role="group" aria-label="Preview font source">
+              <button id="src-ttf" class="active" type="button" aria-pressed="true" disabled>Original</button>
+              <button id="src-woff2" type="button" aria-pressed="false" disabled>Converted WOFF2</button>
+            </div>
+          </div>
+          <div class="preview-controls">
+            <div>
+              <div class="control-row"><label for="size-slider">Font Size</label><span id="size-val" class="mono">38px</span></div>
+              <input id="size-slider" type="range" min="14" max="84" value="38" />
+            </div>
+            <div id="axes-controls"></div>
+          </div>
+          <div id="preview-box" class="preview-box" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable live font preview">Sphinx of black quartz, judge my vow.
+0123456789 · Pack my box with five dozen liquor jugs!</div>
+        </section>
+
+        <section class="card" aria-labelledby="sec-meta">
+          <div class="card-header">
+            <h2 id="sec-meta">4. Font Metadata</h2>
+            <span id="meta-format" class="badge">—</span>
+          </div>
+          <dl id="meta-grid" class="meta-grid">
+            <div class="meta-cell wide"><dt>Status</dt><dd>Waiting for font…</dd></div>
+          </dl>
+          <details class="json-wrap">
+            <summary>Raw JSON (<code>inspectFont()</code>)</summary>
+            <pre id="meta-json" class="json-out">{}</pre>
+          </details>
+        </section>
+
+        <section class="card" aria-labelledby="sec-glyph">
+          <div class="card-header">
+            <h2 id="sec-glyph">5. Glyph SVG Inspector</h2>
+            <label class="meta">Char <input id="glyph-input" class="char-input" type="text" maxlength="2" value="A" /></label>
+          </div>
+          <div class="glyph-layout">
+            <div>
+              <svg id="glyph-svg" class="glyph-svg" viewBox="0 0 1000 1000" role="img" aria-label="Selected glyph outline SVG"></svg>
+              <div class="glyph-metrics">
+                <span>GID: <strong id="g-id">—</strong></span>
+                <span>Adv: <strong id="g-adv">—</strong></span>
+                <span>BBox: <strong id="g-bbox">—</strong></span>
+              </div>
+            </div>
+            <div id="glyph-strip" class="glyph-strip" role="group" aria-label="Glyph selector"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <section class="faq-section" aria-labelledby="sec-faq">
+      <h2 id="sec-faq">Frequently Asked Questions</h2>
+      <div class="faq-grid">
+        <details class="faq-item">
+          <summary>Are my font files uploaded to a server?</summary>
+          <p>No. All parsing, inspection, and WOFF2 compression run locally in your browser via pure-Rust WebAssembly — your files never leave your device. Fonts saved with <strong>Save in browser</strong> stay only in your browser's local IndexedDB and can be removed at any time.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Is TTF/OTF to WOFF2 conversion lossless?</summary>
+          <p>Yes. WOFF2 uses reversible TrueType (<code>glyf</code>/<code>loca</code>/<code>hmtx</code>) transforms and Brotli <code>Q11</code> compression, so glyph outlines, kerning, OpenType features, and metrics reconstruct losslessly. Only <code>DSIG</code> signature tables are stripped per the WOFF2 specification.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does it support OTF and variable fonts?</summary>
+          <p>Yes. Both TrueType (<code>.ttf</code>) and PostScript OpenType (<code>.otf</code>) fonts are supported, including variable fonts (<code>fvar</code>/<code>gvar</code>) with continuous weight (<code>wght</code>) and custom variation axes preserved intact.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why are WOFF2 files so much smaller than TTF/OTF?</summary>
+          <p>WOFF2 combines font-specific table preprocessing with maximum-level Brotli (<code>Q11</code>) compression, typically reducing font file sizes by 50–70% compared to uncompressed <code>.ttf</code> or <code>.otf</code> files while working across all modern browsers.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I install this app and use it offline?</summary>
+          <p>Yes. In Chrome or Microsoft Edge (Windows, macOS, Linux, or mobile), use <strong>Install App</strong> in the header or the browser address bar to install it as an offline standalone PWA. On Windows, you can also open <code>.ttf</code> and <code>.otf</code> files via <strong>Right-click → Open with</strong>.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I batch convert fonts from the CLI or Node.js?</summary>
+          <p>Run <code>npx ttf-woff2 ./fonts/ -d ./dist/fonts</code> with Node.js <code>&gt;=18</code>, or install the library with <code>npm install ttf-woff2</code> (zero native dependencies). Use <code>npx ttf-woff2 inspect ./Font.ttf --json</code> to inspect font metadata as JSON.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <h2>Private &amp; Lossless</h2>
+        <p>Runs locally in pure-Rust WebAssembly using Brotli <code>Q11</code>, <code>glyf</code>/<code>loca</code>/<code>hmtx</code> transforms, and <code>DSIG</code> stripping — your font files never leave your browser.</p>
+      </div>
+      <div>
+        <h2>CLI &amp; Node.js</h2>
+        <p>Convert locally or in CI with <code>npx ttf-woff2 ./Lato-Regular.ttf</code> or <code>npm install ttf-woff2</code> (<a href="https://www.npmjs.com/package/ttf-woff2" target="_blank" rel="noopener">npm</a> · <a href="https://github.com/ziveo/ttf-woff2" target="_blank" rel="noopener">GitHub</a>, zero native dependencies, Node <code>&gt;=18</code>).</p>
+      </div>
+      <div>
+        <h2>Open-Source Licenses</h2>
+        <p><code>ttf-woff2</code> v1.0.0 is MIT-licensed. Bundled sample fonts (Lato, Playfair Display, JetBrains Mono, Pacifico) are distributed under SIL OFL 1.1 — see <a href="./samples/LICENSES.md">samples/LICENSES.md</a>.</p>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import {
+      init,
+      inspectFont,
+      renderGlyphSvg,
+      ttfToWoff2,
+    } from "./src/browser.mjs";
+
+    const FALLBACK_SAMPLES = [
+      { id: "lato", name: "Lato Regular", file: "./samples/Lato-Regular.ttf", category: "Sans-Serif" },
+      { id: "playfair-display", name: "Playfair Display", file: "./samples/PlayfairDisplay-Variable.ttf", category: "Serif (Variable)" },
+      { id: "jetbrains-mono", name: "JetBrains Mono", file: "./samples/JetBrainsMono-Variable.ttf", category: "Monospace (Variable)" },
+      { id: "pacifico", name: "Pacifico Regular", file: "./samples/Pacifico-Regular.ttf", category: "Display / Script" },
+    ];
+    const CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%&*?+-=/()";
+
+    const $ = (id) => document.getElementById(id);
+    const els = {
+      srStatus: $("sr-status"),
+      themeSwitcher: $("theme-switcher"),
+      installBtn: $("install-btn"),
+      errorBanner: $("error-banner"),
+      activeFileLabel: $("active-file-label"),
+      dropZone: $("drop-zone"),
+      fileInput: $("file-input"),
+      saveBar: $("save-bar"),
+      saveHint: $("save-hint"),
+      saveFontBtn: $("save-font-btn"),
+      samples: $("samples"),
+      savedSection: $("saved-section"),
+      savedList: $("saved-list"),
+      clearSavedBtn: $("clear-saved-btn"),
+      convertBtn: $("convert-btn"),
+      downloadBtn: $("download-btn"),
+      copyCssBtn: $("copy-css-btn"),
+      stats: $("stats"),
+      statOrig: $("stat-orig"),
+      statWoff2: $("stat-woff2"),
+      statSaved: $("stat-saved"),
+      statTime: $("stat-time"),
+      cliSnippet: $("cli-snippet"),
+      previewTitle: $("preview-title"),
+      previewSub: $("preview-sub"),
+      srcTtf: $("src-ttf"),
+      srcWoff2: $("src-woff2"),
+      sizeSlider: $("size-slider"),
+      sizeVal: $("size-val"),
+      axesControls: $("axes-controls"),
+      previewBox: $("preview-box"),
+      metaFormat: $("meta-format"),
+      metaGrid: $("meta-grid"),
+      metaJson: $("meta-json"),
+      glyphInput: $("glyph-input"),
+      glyphSvg: $("glyph-svg"),
+      gId: $("g-id"),
+      gAdv: $("g-adv"),
+      gBbox: $("g-bbox"),
+      glyphStrip: $("glyph-strip"),
+    };
+
+    const state = {
+      ready: false,
+      converting: false,
+      fileName: "",
+      activeSampleId: null,
+      activeSavedId: null,
+      savedFonts: [],
+      ttfBytes: null,
+      woff2Bytes: null,
+      fontInfo: null,
+      previewSource: "ttf",
+      selectedChar: "A",
+      axes: {},
+      faces: new Map(),
+      faceId: 0,
+    };
+
+    const fmtBytes = (n) =>
+      n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KiB` : `${(n / 1048576).toFixed(2)} MiB`;
+
+    const showError = (msg) => {
+      els.errorBanner.textContent = msg;
+      els.errorBanner.classList.remove("hidden");
+    };
+    const clearError = () => els.errorBanner.classList.add("hidden");
+    const announce = (msg) => {
+      els.srStatus.textContent = "";
+      requestAnimationFrame(() => { els.srStatus.textContent = msg; });
+    };
+
+    const DB_NAME = "ttf-woff2-db";
+    const DB_VERSION = 1;
+    const STORE_NAME = "fonts";
+    let dbPromise = null;
+    let idbAvailable = typeof indexedDB !== "undefined";
+
+    const makeSavedId = (fileName, byteLength) => `saved:${fileName}:${byteLength}`;
+
+    function openFontDb() {
+      if (!idbAvailable) return Promise.reject(new Error("IndexedDB unavailable"));
+      if (!dbPromise) {
+        dbPromise = new Promise((resolve, reject) => {
+          let req;
+          try {
+            req = indexedDB.open(DB_NAME, DB_VERSION);
+          } catch (err) {
+            idbAvailable = false;
+            dbPromise = null;
+            reject(err);
+            return;
+          }
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: "id" });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => {
+            idbAvailable = false;
+            dbPromise = null;
+            reject(req.error || new Error("Failed to open IndexedDB"));
+          };
+          req.onblocked = () => {
+            idbAvailable = false;
+            dbPromise = null;
+            reject(new Error("IndexedDB open blocked"));
+          };
+        });
+      }
+      return dbPromise;
+    }
+
+    async function withFontStore(mode, runRequest) {
+      const db = await openFontDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, mode);
+        const store = tx.objectStore(STORE_NAME);
+        let req;
+        try {
+          req = runRequest(store);
+        } catch (err) {
+          reject(err);
+          return;
+        }
+        if (mode === "readonly") {
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error("IndexedDB read failed"));
+          tx.onabort = () => reject(tx.error || new Error("IndexedDB transaction aborted"));
+        } else {
+          tx.oncomplete = () => resolve(req.result);
+          tx.onerror = () => reject(tx.error || req.error || new Error("IndexedDB write failed"));
+          tx.onabort = () => reject(tx.error || req.error || new Error("IndexedDB transaction aborted"));
+        }
+      });
+    }
+
+    async function idbGetAllMeta() {
+      const records = await withFontStore("readonly", (store) => store.getAll());
+      return (records || [])
+        .map(({ id, fileName, familyName, format, size, isVariable, savedAt }) => ({
+          id,
+          fileName,
+          familyName,
+          format,
+          size,
+          isVariable,
+          savedAt,
+        }))
+        .sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+    }
+
+    function idbGetFont(id) {
+      return withFontStore("readonly", (store) => store.get(id));
+    }
+
+    function idbPutFont(record) {
+      return withFontStore("readwrite", (store) => store.put(record));
+    }
+
+    function idbDeleteFont(id) {
+      return withFontStore("readwrite", (store) => store.delete(id));
+    }
+
+    function idbClearFonts() {
+      return withFontStore("readwrite", (store) => store.clear());
+    }
+
+    function updateSaveBar() {
+      if (!idbAvailable || !state.ttfBytes || state.activeSampleId) {
+        els.saveBar.classList.add("hidden");
+        return;
+      }
+      els.saveBar.classList.remove("hidden");
+      const id = makeSavedId(state.fileName, state.ttfBytes.length);
+      const alreadySaved = state.savedFonts.some((f) => f.id === id);
+      if (alreadySaved) {
+        els.saveFontBtn.textContent = "Saved";
+        els.saveFontBtn.disabled = true;
+        els.saveHint.textContent = "Saved in this browser";
+      } else {
+        els.saveFontBtn.textContent = "Save in browser";
+        els.saveFontBtn.disabled = false;
+        els.saveHint.textContent = "Stored only in this browser";
+      }
+    }
+
+    function renderSavedFonts() {
+      els.savedList.replaceChildren();
+      if (state.savedFonts.length === 0) {
+        els.savedSection.classList.add("hidden");
+        return;
+      }
+      els.savedSection.classList.remove("hidden");
+
+      for (const f of state.savedFonts) {
+        const row = document.createElement("div");
+        row.className = "saved-item";
+
+        const loadBtn = document.createElement("button");
+        loadBtn.type = "button";
+        loadBtn.className = "sample-btn";
+        loadBtn.dataset.savedId = f.id;
+        const isActive = state.activeSavedId === f.id;
+        loadBtn.classList.toggle("active", isActive);
+        loadBtn.setAttribute("aria-pressed", String(isActive));
+
+        const textWrap = document.createElement("span");
+        textWrap.className = "saved-item-text";
+
+        const title = document.createElement("strong");
+        title.className = "saved-title";
+        title.textContent = f.familyName || f.fileName;
+
+        const sub = document.createElement("span");
+        sub.className = "meta saved-title";
+        sub.textContent = `${f.fileName} · ${fmtBytes(f.size)}`;
+
+        textWrap.append(title, sub);
+
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = f.format || "Font";
+
+        loadBtn.append(textWrap, badge);
+        loadBtn.addEventListener("click", async () => {
+          try {
+            const rec = await idbGetFont(f.id);
+            if (!rec || !rec.bytes) {
+              await refreshSavedFonts();
+              showError(`Saved font "${f.fileName}" is no longer available in browser storage.`);
+              return;
+            }
+            await loadFont(new Uint8Array(rec.bytes), rec.fileName, null, rec.id);
+          } catch (err) {
+            showError(`Failed loading saved font "${f.fileName}": ${err?.message || err}`);
+          }
+        });
+
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "icon-remove";
+        rmBtn.textContent = "×";
+        rmBtn.setAttribute("aria-label", `Remove ${f.fileName} from saved fonts`);
+        rmBtn.addEventListener("click", async () => {
+          try {
+            await idbDeleteFont(f.id);
+            if (state.activeSavedId === f.id) state.activeSavedId = null;
+            await refreshSavedFonts();
+            updateSaveBar();
+            announce(`Removed ${f.fileName} from saved fonts`);
+          } catch (err) {
+            showError(`Failed removing "${f.fileName}": ${err?.message || err}`);
+          }
+        });
+
+        row.append(loadBtn, rmBtn);
+        els.savedList.append(row);
+      }
+    }
+
+    async function refreshSavedFonts() {
+      if (!idbAvailable) return;
+      try {
+        state.savedFonts = await idbGetAllMeta();
+      } catch {
+        idbAvailable = false;
+        state.savedFonts = [];
+      }
+      renderSavedFonts();
+      updateSaveBar();
+    }
+
+    const workerJobs = new Map();
+    let nextWorkerJobId = 0;
+    let convertWorker = null;
+
+    function createConvertWorker() {
+      if (typeof Worker === "undefined") return null;
+      try {
+        const w = new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
+        w.addEventListener("message", (event) => {
+          const msg = event.data;
+          if (!msg || !workerJobs.has(msg.id)) return;
+          const job = workerJobs.get(msg.id);
+          workerJobs.delete(msg.id);
+          if (msg.ok) {
+            job.resolve({
+              woff2: new Uint8Array(msg.buffer, msg.byteOffset || 0, msg.byteLength),
+              dt: msg.dt,
+            });
+          } else {
+            job.reject(new Error(msg.error || "Worker conversion failed"));
+          }
+        });
+        w.addEventListener("error", (event) => {
+          for (const job of workerJobs.values()) {
+            job.reject(new Error(event.message || "Worker error"));
+          }
+          workerJobs.clear();
+          convertWorker = null;
+        });
+        return w;
+      } catch {
+        return null;
+      }
+    }
+
+    convertWorker = createConvertWorker();
+
+    function convertInWorker(bytes) {
+      if (!convertWorker) {
+        const t0 = performance.now();
+        const woff2 = ttfToWoff2(bytes);
+        return Promise.resolve({ woff2, dt: performance.now() - t0 });
+      }
+      return new Promise((resolve, reject) => {
+        const id = ++nextWorkerJobId;
+        workerJobs.set(id, { resolve, reject });
+        const copy = bytes.slice();
+        convertWorker.postMessage({ id, buffer: copy.buffer }, [copy.buffer]);
+      });
+    }
+
+    function updatePreviewStyles() {
+      const px = els.sizeSlider.value;
+      els.sizeVal.textContent = `${px}px`;
+      els.previewBox.style.fontSize = `${px}px`;
+      const entries = Object.entries(state.axes);
+      els.previewBox.style.fontVariationSettings = entries.length
+        ? entries.map(([t, v]) => `"${t}" ${v}`).join(", ")
+        : "normal";
+    }
+
+    async function applyPreview(source) {
+      if (!state.ttfBytes) return;
+      const key = source === "woff2" && state.woff2Bytes ? "woff2" : "ttf";
+      state.previewSource = key;
+      const bytes = key === "woff2" ? state.woff2Bytes : state.ttfBytes;
+      let face = state.faces.get(key);
+      if (!face) {
+        state.faceId += 1;
+        face = await new FontFace(`TtfWoff2Pkg_${key}_${state.faceId}`, bytes.slice().buffer).load();
+        document.fonts.add(face);
+        state.faces.set(key, face);
+      }
+      els.previewBox.style.fontFamily = `"${face.family}", sans-serif`;
+      els.srcTtf.classList.toggle("active", key === "ttf");
+      els.srcTtf.setAttribute("aria-pressed", String(key === "ttf"));
+      els.srcWoff2.classList.toggle("active", key === "woff2");
+      els.srcWoff2.setAttribute("aria-pressed", String(key === "woff2"));
+    }
+
+    function renderMetadata(info) {
+      els.metaFormat.textContent = info.format;
+      els.metaJson.textContent = JSON.stringify(info, null, 2);
+      const flags = [];
+      if (info.is_variable) flags.push("Variable");
+      if (info.is_monospaced) flags.push("Monospace");
+      if (info.is_bold) flags.push("Bold");
+      if (info.is_italic) flags.push("Italic");
+      if (!flags.length) flags.push("Regular");
+
+      const rows = [
+        ["Family", info.family_name],
+        ["Subfamily", info.subfamily_name],
+        ["Glyphs", String(info.glyph_count)],
+        ["UPEM", String(info.units_per_em)],
+        ["Asc / Desc", `${info.ascender} / ${info.descender}`],
+        ["Weight", `${info.weight} (${flags.join(", ")})`],
+      ];
+      if (info.variation_axes?.length) {
+        rows.push([
+          "Variable Axes",
+          info.variation_axes.map((a) => `${a.tag} (${a.min_value}..${a.max_value})`).join(", "),
+          true,
+        ]);
+      }
+      els.metaGrid.innerHTML = "";
+      for (const [k, v, wide] of rows) {
+        const div = document.createElement("div");
+        div.className = wide ? "meta-cell wide" : "meta-cell";
+        const dt = document.createElement("dt");
+        dt.textContent = k;
+        const dd = document.createElement("dd");
+        dd.textContent = v;
+        div.append(dt, dd);
+        els.metaGrid.append(div);
+      }
+
+      state.axes = {};
+      els.axesControls.innerHTML = "";
+      for (const axis of info.variation_axes || []) {
+        state.axes[axis.tag] = axis.default_value;
+        const row = document.createElement("div");
+        row.className = "control-row";
+        const lbl = document.createElement("label");
+        lbl.textContent = `Axis ${axis.tag}`;
+        const val = document.createElement("span");
+        val.className = "mono";
+        val.textContent = String(Math.round(axis.default_value));
+        row.append(lbl, val);
+        const inp = document.createElement("input");
+        inp.type = "range";
+        inp.id = `axis-${axis.tag}`;
+        lbl.htmlFor = inp.id;
+        inp.min = String(axis.min_value);
+        inp.max = String(axis.max_value);
+        inp.step = axis.max_value - axis.min_value <= 10 ? "0.1" : "1";
+        inp.value = String(axis.default_value);
+        inp.addEventListener("input", () => {
+          state.axes[axis.tag] = Number(inp.value);
+          val.textContent = inp.value;
+          updatePreviewStyles();
+        });
+        els.axesControls.append(row, inp);
+      }
+      updatePreviewStyles();
+    }
+
+    function renderGlyph(ch) {
+      if (!state.ttfBytes || !ch) return;
+      state.selectedChar = ch;
+      els.glyphInput.value = ch;
+      for (const b of els.glyphStrip.querySelectorAll(".glyph-btn")) {
+        const active = b.dataset.ch === ch;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      }
+      try {
+        const g = renderGlyphSvg(state.ttfBytes, ch);
+        els.gId.textContent = String(g.glyph_id);
+        els.gAdv.textContent = String(g.advance_width);
+        els.gBbox.textContent = g.bbox ? `[${g.bbox.join(", ")}]` : "empty";
+        els.glyphSvg.setAttribute("aria-label", `Glyph ${ch} (GID ${g.glyph_id}, advance width ${g.advance_width})`);
+        const upem = g.units_per_em || 1000;
+        const asc = g.ascender || Math.round(upem * 0.8);
+        const desc = g.descender || -Math.round(upem * 0.2);
+        const h = asc - desc;
+        const padX = Math.round(upem * 0.12);
+        const padY = Math.round(h * 0.14);
+        const minX = Math.min(0, g.bbox ? g.bbox[0] : 0) - padX;
+        const maxX = Math.max(g.advance_width || upem * 0.6, g.bbox ? g.bbox[2] : 0, upem * 0.6);
+        const w = maxX - Math.min(0, g.bbox ? g.bbox[0] : 0) + padX * 2;
+        els.glyphSvg.setAttribute("viewBox", `${minX} ${-asc - padY} ${w} ${h + padY * 2}`);
+        els.glyphSvg.innerHTML = "";
+        const ns = "http://www.w3.org/2000/svg";
+        const line = (x1, y1, x2, y2, stroke) => {
+          const l = document.createElementNS(ns, "line");
+          l.setAttribute("x1", x1); l.setAttribute("y1", y1);
+          l.setAttribute("x2", x2); l.setAttribute("y2", y2);
+          l.setAttribute("stroke", stroke);
+          l.setAttribute("stroke-width", Math.max(upem * 0.004, 2));
+          els.glyphSvg.append(l);
+        };
+        line(minX, 0, minX + w, 0, "var(--glyph-baseline)");
+        line(0, -asc - padY, 0, -desc + padY, "var(--glyph-origin)");
+        line(g.advance_width, -asc - padY, g.advance_width, -desc + padY, "var(--glyph-advance)");
+        if (g.svg_path) {
+          const p = document.createElementNS(ns, "path");
+          p.setAttribute("d", g.svg_path);
+          p.setAttribute("fill", "var(--glyph-fill)");
+          p.setAttribute("stroke", "var(--glyph-stroke)");
+          p.setAttribute("stroke-width", Math.max(upem * 0.004, 2));
+          els.glyphSvg.append(p);
+        }
+      } catch {
+        els.gId.textContent = "—";
+        els.gAdv.textContent = "—";
+        els.gBbox.textContent = "Not found";
+        els.glyphSvg.setAttribute("aria-label", `Glyph ${ch} not found`);
+        els.glyphSvg.innerHTML = "";
+      }
+    }
+
+    async function loadFont(bytes, fileName, activeId = null, savedId = null) {
+      clearError();
+      let info;
+      try {
+        info = inspectFont(bytes);
+      } catch (err) {
+        showError(`Failed to parse "${fileName}": ${err}`);
+        return;
+      }
+      for (const f of state.faces.values()) document.fonts.delete(f);
+      state.faces.clear();
+      state.fileName = fileName;
+      state.activeSampleId = activeId;
+      const inferredSavedId =
+        savedId ??
+        (!activeId && state.savedFonts.some((f) => f.id === makeSavedId(fileName, bytes.length))
+          ? makeSavedId(fileName, bytes.length)
+          : null);
+      state.activeSavedId = inferredSavedId;
+      state.ttfBytes = bytes;
+      state.woff2Bytes = null;
+      state.fontInfo = info;
+
+      for (const b of els.samples.querySelectorAll(".sample-btn")) {
+        const active = b.dataset.id === activeId;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      }
+      for (const b of els.savedList.querySelectorAll(".sample-btn")) {
+        const active = b.dataset.savedId === inferredSavedId;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      }
+      updateSaveBar();
+      els.activeFileLabel.textContent = `${fileName} (${fmtBytes(bytes.length)})`;
+      els.previewTitle.textContent = info.full_name || info.family_name;
+      els.previewSub.textContent = `${fileName} · ${fmtBytes(bytes.length)} · ${info.glyph_count} glyphs`;
+      const cliTarget = /[\s"'`$\\]/.test(fileName)
+        ? `"./${fileName.replace(/(["\\$`])/g, "\\$1")}"`
+        : `./${fileName}`;
+      els.cliSnippet.textContent = `npx ttf-woff2 ${cliTarget}`;
+      els.convertBtn.disabled = state.converting;
+      els.downloadBtn.disabled = true;
+      els.copyCssBtn.disabled = true;
+      els.srcTtf.textContent = `Original ${info.format || "Font"}`;
+      els.srcTtf.disabled = false;
+      els.srcWoff2.disabled = true;
+      els.stats.classList.add("hidden");
+
+      renderMetadata(info);
+      renderGlyph(state.selectedChar);
+      await applyPreview("ttf");
+      announce(`Loaded ${info.full_name || info.family_name}`);
+    }
+
+    async function runConvert() {
+      if (!state.ready || !state.ttfBytes || state.converting) return;
+      clearError();
+      const expectedBytes = state.ttfBytes;
+      state.converting = true;
+      els.convertBtn.disabled = true;
+      els.convertBtn.setAttribute("aria-busy", "true");
+      els.convertBtn.classList.add("btn-converting");
+      els.convertBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Converting…</span>';
+      announce("Converting font to WOFF2…");
+
+      try {
+        const { woff2, dt } = await convertInWorker(expectedBytes);
+        if (state.ttfBytes !== expectedBytes) return;
+
+        state.woff2Bytes = woff2;
+        const old = state.faces.get("woff2");
+        if (old) { document.fonts.delete(old); state.faces.delete("woff2"); }
+
+        const saved = expectedBytes.length - woff2.length;
+        const pct = ((saved / expectedBytes.length) * 100).toFixed(1);
+        els.statOrig.textContent = `${expectedBytes.length.toLocaleString()} B`;
+        els.statWoff2.textContent = `${woff2.length.toLocaleString()} B`;
+        els.statSaved.textContent = `${fmtBytes(saved)} (${pct}%)`;
+        els.statTime.textContent = `${dt.toFixed(1)} ms`;
+        els.stats.classList.remove("hidden");
+        els.downloadBtn.disabled = false;
+        els.copyCssBtn.disabled = false;
+        els.srcWoff2.disabled = false;
+        if (state.previewSource === "woff2") applyPreview("woff2");
+        announce(`Converted to WOFF2: ${woff2.length.toLocaleString()} bytes, ${pct}% saved`);
+      } catch (err) {
+        if (state.ttfBytes === expectedBytes) {
+          showError(`Conversion failed: ${err}`);
+        }
+      } finally {
+        state.converting = false;
+        els.convertBtn.removeAttribute("aria-busy");
+        els.convertBtn.classList.remove("btn-converting");
+        els.convertBtn.textContent = "Convert to WOFF2";
+        els.convertBtn.disabled = !state.ttfBytes;
+      }
+    }
+
+    for (const ch of CHARSET) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "glyph-btn";
+      b.dataset.ch = ch;
+      b.textContent = ch;
+      b.setAttribute("aria-label", `Inspect glyph ${ch}`);
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => renderGlyph(ch));
+      els.glyphStrip.append(b);
+    }
+
+    els.glyphInput.addEventListener("input", () => {
+      if (els.glyphInput.value) renderGlyph(els.glyphInput.value.slice(-1));
+    });
+    els.sizeSlider.addEventListener("input", updatePreviewStyles);
+    els.srcTtf.addEventListener("click", () => applyPreview("ttf"));
+    els.srcWoff2.addEventListener("click", () => applyPreview("woff2"));
+    els.convertBtn.addEventListener("click", runConvert);
+
+    els.downloadBtn.addEventListener("click", () => {
+      if (!state.woff2Bytes) return;
+      const name = (state.fileName.replace(/\.(ttf|otf)$/i, "") || "font") + ".woff2";
+      const url = URL.createObjectURL(new Blob([state.woff2Bytes], { type: "font/woff2" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.append(a); a.click(); a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    els.copyCssBtn.addEventListener("click", async () => {
+      if (!state.fontInfo) return;
+      const name = (state.fileName.replace(/\.(ttf|otf)$/i, "") || "font") + ".woff2";
+      const wghtAxis = state.fontInfo.variation_axes?.find((a) => a.tag === "wght");
+      const lines = [
+        "@font-face {",
+        `  font-family: "${state.fontInfo.family_name}";`,
+        `  src: url("./${name}") format("woff2");`,
+      ];
+      if (wghtAxis) {
+        lines.push(`  font-weight: ${wghtAxis.min_value} ${wghtAxis.max_value};`);
+      } else if (state.fontInfo.weight) {
+        lines.push(`  font-weight: ${state.fontInfo.weight};`);
+      }
+      lines.push(`  font-style: ${state.fontInfo.is_italic ? "italic" : "normal"};`);
+      lines.push("  font-display: swap;");
+      lines.push("}");
+      const css = lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(css);
+        const prev = els.copyCssBtn.textContent;
+        els.copyCssBtn.textContent = "Copied CSS";
+        announce("Copied @font-face CSS to clipboard");
+        setTimeout(() => { els.copyCssBtn.textContent = prev; }, 1400);
+      } catch (err) {
+        showError(`Failed copying CSS to clipboard: ${err?.message || err}`);
+      }
+    });
+
+    els.dropZone.addEventListener("click", () => els.fileInput.click());
+    els.dropZone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        els.fileInput.click();
+      }
+    });
+    els.fileInput.addEventListener("change", async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      await loadFont(new Uint8Array(await f.arrayBuffer()), f.name, null);
+      els.fileInput.value = "";
+    });
+    els.dropZone.addEventListener("dragover", (e) => { e.preventDefault(); els.dropZone.classList.add("drag-over"); });
+    els.dropZone.addEventListener("dragleave", () => els.dropZone.classList.remove("drag-over"));
+    els.dropZone.addEventListener("drop", async (e) => {
+      e.preventDefault(); els.dropZone.classList.remove("drag-over");
+      const f = e.dataTransfer?.files?.[0];
+      if (f) await loadFont(new Uint8Array(await f.arrayBuffer()), f.name, null);
+    });
+
+    els.saveFontBtn.addEventListener("click", async () => {
+      if (!idbAvailable || !state.ttfBytes || !state.fontInfo || state.activeSampleId) return;
+      els.saveFontBtn.disabled = true;
+      const record = {
+        id: makeSavedId(state.fileName, state.ttfBytes.length),
+        fileName: state.fileName,
+        familyName: state.fontInfo.full_name || state.fontInfo.family_name || state.fileName,
+        format: state.fontInfo.format || "Font",
+        size: state.ttfBytes.length,
+        isVariable: Boolean(state.fontInfo.is_variable),
+        savedAt: Date.now(),
+        bytes: state.ttfBytes.slice().buffer,
+      };
+      try {
+        await idbPutFont(record);
+        state.activeSavedId = record.id;
+        await refreshSavedFonts();
+        announce(`Saved ${state.fileName} in browser`);
+      } catch (err) {
+        const msg = err?.name === "QuotaExceededError"
+          ? "Browser storage quota exceeded — remove older saved fonts and try again."
+          : `Failed saving font in browser: ${err?.message || err}`;
+        showError(msg);
+        updateSaveBar();
+      }
+    });
+
+    els.clearSavedBtn.addEventListener("click", async () => {
+      try {
+        await idbClearFonts();
+        state.savedFonts = [];
+        state.activeSavedId = null;
+        renderSavedFonts();
+        updateSaveBar();
+        announce("Cleared all saved fonts");
+      } catch (err) {
+        showError(`Failed clearing saved fonts: ${err?.message || err}`);
+      }
+    });
+
+    async function bootstrap() {
+      let launchedFont = false;
+      try {
+        await init();
+        state.ready = true;
+      } catch (err) {
+        showError(`WASM init failed: ${err?.message || err}`);
+        return;
+      }
+
+      if ("launchQueue" in window) {
+        window.launchQueue.setConsumer(async (launchParams) => {
+          const handle = launchParams.files?.[0];
+          if (!handle) return;
+          launchedFont = true;
+          try {
+            const file = await handle.getFile();
+            await loadFont(new Uint8Array(await file.arrayBuffer()), file.name, null);
+          } catch (err) {
+            showError(`Failed opening launched file: ${err?.message || err}`);
+          }
+        });
+      }
+
+      await refreshSavedFonts();
+
+      let list = FALLBACK_SAMPLES;
+      try {
+        const res = await fetch("./samples/manifest.json");
+        if (res.ok) list = (await res.json()).map((s) => ({ ...s, file: `./${s.file}` }));
+      } catch {}
+
+      for (const s of list) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "sample-btn";
+        b.dataset.id = s.id;
+        b.innerHTML = `<span><strong>${s.name}</strong><br><span class="meta">${s.category}</span></span><span class="badge">Load</span>`;
+        b.addEventListener("click", async () => {
+          try {
+            const r = await fetch(s.file);
+            if (!r.ok) throw new Error(`HTTP ${r.status}`);
+            await loadFont(new Uint8Array(await r.arrayBuffer()), s.file.split("/").pop(), s.id);
+          } catch (err) {
+            showError(`Failed loading ${s.name}: ${err.message}`);
+          }
+        });
+        els.samples.append(b);
+      }
+      if (!launchedFont) els.samples.querySelector(".sample-btn")?.click();
+    }
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      els.installBtn.classList.remove("hidden");
+    });
+    els.installBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      els.installBtn.classList.add("hidden");
+    });
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      els.installBtn.classList.add("hidden");
+    });
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    const THEME_KEY = "ttf-woff2-theme";
+    const themeMedia = window.matchMedia("(prefers-color-scheme: light)");
+
+    function applyThemeMode(mode, persist = false) {
+      const normalized = mode === "light" || mode === "dark" ? mode : "system";
+      const resolved = normalized === "system"
+        ? (themeMedia.matches ? "light" : "dark")
+        : normalized;
+      document.documentElement.dataset.themeMode = normalized;
+      document.documentElement.dataset.theme = resolved;
+      for (const btn of els.themeSwitcher.querySelectorAll("button[data-theme-mode]")) {
+        const active = btn.dataset.themeMode === normalized;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-pressed", String(active));
+      }
+      if (persist) {
+        try {
+          if (normalized === "system") localStorage.removeItem(THEME_KEY);
+          else localStorage.setItem(THEME_KEY, normalized);
+        } catch {}
+      }
+    }
+
+    applyThemeMode(document.documentElement.dataset.themeMode || "system");
+
+    for (const btn of els.themeSwitcher.querySelectorAll("button[data-theme-mode]")) {
+      btn.addEventListener("click", () => applyThemeMode(btn.dataset.themeMode, true));
+    }
+
+    themeMedia.addEventListener("change", () => {
+      if (document.documentElement.dataset.themeMode === "system") {
+        applyThemeMode("system");
+      }
+    });
+
+    bootstrap();
+  </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "504c4aa61eab4cc4bccf3896af99c473"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

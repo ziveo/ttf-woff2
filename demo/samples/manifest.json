@@ -1,0 +1,34 @@
+[
+  {
+    "id": "lato",
+    "name": "Lato Regular",
+    "file": "samples/Lato-Regular.ttf",
+    "category": "Sans-Serif",
+    "license": "SIL OFL 1.1",
+    "source": "https://github.com/google/fonts/tree/main/ofl/lato"
+  },
+  {
+    "id": "playfair-display",
+    "name": "Playfair Display",
+    "file": "samples/PlayfairDisplay-Variable.ttf",
+    "category": "Serif (Variable)",
+    "license": "SIL OFL 1.1",
+    "source": "https://github.com/google/fonts/tree/main/ofl/playfairdisplay"
+  },
+  {
+    "id": "jetbrains-mono",
+    "name": "JetBrains Mono",
+    "file": "samples/JetBrainsMono-Variable.ttf",
+    "category": "Monospace (Variable)",
+    "license": "SIL OFL 1.1",
+    "source": "https://github.com/google/fonts/tree/main/ofl/jetbrainsmono"
+  },
+  {
+    "id": "pacifico",
+    "name": "Pacifico Regular",
+    "file": "samples/Pacifico-Regular.ttf",
+    "category": "Display / Script",
+    "license": "SIL OFL 1.1",
+    "source": "https://github.com/google/fonts/tree/main/ofl/pacifico"
+  }
+]

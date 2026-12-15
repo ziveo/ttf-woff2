@@ -1,0 +1,194 @@
+[package]
+name = "mbrotli"
+version = "0.5.23"
+edition = "2024"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+description = "Fast Brotli (RFC 7932 and RFC 9841) compression and decompression in safe Rust; encoding is byte-identical to Google's reference encoder"
+repository = "https://github.com/M-Compressors/mbrotli"
+homepage = "https://m-compressors.github.io/mbrotli/"
+documentation = "https://docs.rs/mbrotli"
+readme = "README.md"
+keywords = ["brotli", "compression", "encoder", "simd"]
+categories = ["compression", "algorithms", "no-std"]
+exclude = [
+    ".github/**",
+    "architecture/**",
+    "benchmarks/**",
+    "brotli-ffi/**",
+    "docs/**",
+    "fuzz/**",
+    "mbrotli-ffi/**",
+    "specifications/**",
+    "target/**",
+]
+
+[dependencies.fearless_simd]
+version = "1"
+optional = true
+default-features = false
+
+# `#[simd]` enters a token's feature context with each argument passed
+# separately, where `Simd::vectorize` moves them into one closure struct.
+[dependencies.fearless_simd_macros]
+version = "0.1"
+optional = true
+
+# The match finders' cache hint: a safe prefetch on stable Rust.
+[dependencies.branches]
+version = "0.5"
+optional = true
+default-features = false
+features = ["prefetch"]
+
+[dependencies.thiserror]
+version = "2"
+optional = true
+default-features = false
+
+# Safe bookkeeping for the decoder's uninitialized one-shot destination: its
+# filled prefix is readable history without `unsafe` in this crate.
+[dependencies.borrowed-buf]
+version = "0.1.1"
+optional = true
+default-features = false
+
+[dependencies.libm]
+version = "0.2"
+optional = true
+
+# Profiling instrumentation only. Optional so an ordinary dependant never pulls
+# the proc-macro crate into its tree; every `#[hotpath::measure]` anchor in
+# `src/` is written as `#[cfg_attr(feature = "hotpath", hotpath::measure)]`.
+[dependencies.hotpath]
+version = "0.31.0"
+optional = true
+
+[dev-dependencies]
+rayon = "1.12"
+tempfile = "3.27"
+
+# Retain the independent scalar oracle only for development builds.
+[dev-dependencies.fearless_simd]
+version = "1"
+default-features = false
+features = ["force_support_fallback", "std"]
+
+[dev-dependencies.criterion]
+version = "0.8"
+
+# Criterion adapter for `hotpath-criterion.yml`.
+[dev-dependencies.hotpath]
+version = "0.31.0"
+features = ["criterion-0-8"]
+
+[dev-dependencies.google-brotli-ffi]
+path = "brotli-ffi"
+
+[[bench]]
+name = "compress"
+harness = false
+required-features = ["compression"]
+
+[[bench]]
+name = "track_b"
+harness = false
+required-features = ["compression", "experimental"]
+
+[features]
+default = ["std", "compression", "decompression"]
+# Independently selectable public codecs and their private implementations.
+compression = ["dep:branches", "dep:fearless_simd", "dep:fearless_simd_macros", "dep:thiserror"]
+decompression = ["dep:fearless_simd", "dep:thiserror", "dep:borrowed-buf"]
+# Dependency runtime detection for ordinary builds. `branches` without `std`
+# calls `core::intrinsics::abort_immediate` on nightly, which older nightlies
+# (such as the ClusterFuzzLite image's) lack.
+std = ["fearless_simd?/std", "thiserror?/std", "branches?/std"]
+# Opt-in alloc-backed support; overrides std-only APIs and instrumentation.
+# Disable default features too when targeting a platform without std.
+no_std = ["dep:libm", "fearless_simd?/libm"]
+
+# RFC 9841's shared dictionary and framing formats, which are specified but
+# have no stable reference encoder: the C library compiles its serialized
+# dictionary parser out unless `BROTLI_EXPERIMENTAL` is defined, and it has no
+# framing writer at all. Everything gated here is therefore validated against
+# the RFC and against this crate's own decoder-independent fixtures rather than
+# against byte identity with a pinned C encoder, which is the guarantee the
+# default surface rests on. The API behind this gate may change in a patch
+# release; the default surface may not.
+#
+# Enabling it also builds the vendored C library with `BROTLI_EXPERIMENTAL`, so
+# the differential tests have an oracle for the serialized dictionary format.
+experimental = ["google-brotli-ffi/experimental"]
+
+# Exposes the prepared-dictionary longest-match diagnostic. It answers how well
+# a candidate dictionary covers a corpus, which is worth knowing before
+# shipping one, but the candidate order it breaks ties by is an implementation
+# detail; keeping it behind a feature keeps that out of the default surface.
+diagnostics = []
+
+# `hotpath` turns the measurement anchors on; the two mode features add a
+# sampling mode on top of it, so each implies `hotpath` rather than standing
+# alone with an inert runtime.
+hotpath = ["dep:hotpath", "hotpath/hotpath"]
+hotpath-cpu = ["hotpath", "hotpath/hotpath-cpu"]
+hotpath-alloc = ["hotpath", "hotpath/hotpath-alloc"]
+hotpath-callgrind = ["hotpath", "hotpath/hotpath-callgrind"]
+hotpath-cloud = ["hotpath", "hotpath/hotpath-cloud"]
+
+[workspace]
+members = ["brotli-ffi", "mbrotli-ffi"]
+# The fuzz packages pull in AFL's and libFuzzer's runtimes; keeping them out of
+# the workspace leaves `cargo test` and `cargo clippy` unaffected by them.
+exclude = ["fuzz/afl", "fuzz/libfuzzer"]
+resolver = "3"
+
+[[bench]]
+name = "parallel"
+harness = false
+required-features = ["compression"]
+
+[[bench]]
+name = "alloc"
+harness = false
+required-features = ["compression"]
+
+[[bench]]
+name = "decompress"
+harness = false
+required-features = ["decompression"]
+
+[[example]]
+name = "compress"
+required-features = ["compression"]
+
+[[example]]
+name = "parallel"
+required-features = ["compression"]
+
+[[example]]
+name = "profile_compressor"
+required-features = ["compression"]
+
+[[example]]
+name = "profile_decompressor"
+required-features = ["compression", "decompression"]
+
+[[bench]]
+name = "framed_decompress"
+harness = false
+required-features = ["compression", "decompression", "experimental"]
+
+[[bench]]
+name = "framed_raw_regression"
+harness = false
+required-features = ["compression", "decompression"]
+
+[[example]]
+name = "profile_framed_decoder"
+required-features = ["compression", "decompression", "experimental"]
+
+[[bench]]
+name = "framed_compress"
+harness = false
+required-features = ["compression", "experimental"]

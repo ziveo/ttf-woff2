@@ -1,0 +1,78 @@
+{
+  "name": "ttf-woff2",
+  "version": "1.0.0",
+  "description": "Zero-dependency pure-Rust WASM TTF/OTF to WOFF2 converter and font inspector (Brotli Q11 + SIMD128)",
+  "type": "module",
+  "license": "MIT",
+  "author": {
+    "name": "Bojan Zivkovic",
+    "url": "https://github.com/ziveo"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ziveo/ttf-woff2.git"
+  },
+  "homepage": "https://github.com/ziveo/ttf-woff2#readme",
+  "bugs": {
+    "url": "https://github.com/ziveo/ttf-woff2/issues"
+  },
+  "sideEffects": false,
+  "main": "./src/index.mjs",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./src/index.d.ts",
+        "default": "./src/index.mjs"
+      }
+    },
+    "./browser": {
+      "import": {
+        "types": "./src/browser.d.ts",
+        "default": "./src/browser.mjs"
+      }
+    },
+    "./wasm": "./wasm/ttf_woff2_bg.wasm",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "ttf-woff2": "./bin/ttf-woff2.mjs"
+  },
+  "files": [
+    "LICENSE",
+    "THIRD-PARTY-LICENSES.md",
+    "README.md",
+    "bin/",
+    "src/",
+    "wasm/"
+  ],
+  "scripts": {
+    "demo": "npx serve demo",
+    "build:wasm": "bash rust/build-wasm.sh",
+    "test:rust": "PATH=\"$HOME/.cargo/bin:$PATH\" cargo test --release --manifest-path rust/Cargo.toml",
+    "test": "node --test test",
+    "prepublishOnly": "npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "ttf",
+    "otf",
+    "woff2",
+    "font",
+    "converter",
+    "font-inspector",
+    "font-metadata",
+    "inspect-font",
+    "variable-fonts",
+    "glyph",
+    "svg",
+    "opentype",
+    "brotli",
+    "wasm",
+    "rust",
+    "cli",
+    "browser"
+  ]
+}
