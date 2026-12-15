@@ -50,7 +50,7 @@
     "demo": "npx serve demo",
     "build:wasm": "bash rust/build-wasm.sh",
     "test:rust": "PATH=\"$HOME/.cargo/bin:$PATH\" cargo test --release --manifest-path rust/Cargo.toml",
-    "test": "node --test test",
+    "test": "node --test test/ttf-woff2.test.mjs test/browser.test.mjs",
     "prepublishOnly": "npm test"
   },
   "engines": {
