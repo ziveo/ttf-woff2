@@ -1,2 +1,5 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://ziveo.github.io/ttf-woff2/sitemap.xml
+
