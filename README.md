@@ -1,5 +1,10 @@
 # ttf-woff2
 
+[![npm version](https://img.shields.io/npm/v/ttf-woff2)](https://www.npmjs.com/package/ttf-woff2)
+[![CI](https://github.com/ziveo/ttf-woff2/actions/workflows/ci.yml/badge.svg)](https://github.com/ziveo/ttf-woff2/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/npm/l/ttf-woff2)](https://github.com/ziveo/ttf-woff2/blob/main/LICENSE)
+[![Live Demo](https://img.shields.io/badge/demo-live-brightgreen)](https://ziveo.github.io/ttf-woff2/)
+
 Zero-dependency pure-Rust WebAssembly `.ttf`/`.otf` to `.woff2` converter and font inspector for Node.js (`>=18`) and browsers, powered by Brotli `CompressionMode::Font` (Brotli `Q11` + `glyf`/`loca`/`hmtx` transforms + `DSIG` stripping + WASM `SIMD128`).
 
 - **100% lossless WOFF2 output** (smaller and ~2×–11× faster than similar native/Emscripten npm tools).
