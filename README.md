@@ -94,44 +94,6 @@ Use `ttf-woff2 inspect <font.ttf|-> [--json]` from the CLI, or `inspectFont(byte
 - **Variable font axes**: full `fvar` axis list (`tag`, `min_value`, `default_value`, `max_value`).
 - **Glyph outlines**: SVG path (`d`), glyph ID, advance width, and bounding box via `renderGlyphSvg(bytes, ch)`.
 
-## Self-Contained Local Demo, Rust Build & Tests (Repo Only, Excluded from npm Tarball)
+## Contributing
 
-### Run Node.js CLI & ESM API Tests
-
-```bash
-npm test
-```
-
-### Run Rust Round-Trip Verification Tests
-
-Requires a local Rust toolchain:
-
-```bash
-npm run test:rust
-```
-
-### Rebuild WASM from Rust Source
-
-Requires Rust nightly with `rust-src`, `wasm32-unknown-unknown`, `wasm-bindgen`, and Binaryen `wasm-opt`:
-
-```bash
-npm run build:wasm
-```
-
-### Serve the Local Browser Demo
-
-Start `npx serve demo` from the package root to open `http://localhost:3000/` directly:
-
-```bash
-npx serve demo
-```
-
-Or via npm script:
-
-```bash
-npm run demo
-```
-
-### Deploy Demo to GitHub Pages
-
-Once pushed to GitHub, `.github/workflows/pages.yml` automatically syncs the browser runtime and deploys `demo/` on pushes to `main` (and manual workflow runs) once **Settings → Pages → Build and deployment → Source** is set to **GitHub Actions**.
+See [CONTRIBUTING.md](https://github.com/ziveo/ttf-woff2/blob/main/CONTRIBUTING.md) for local testing, rebuilding the WASM binary from Rust source, and running the browser demo.
