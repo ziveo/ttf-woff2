@@ -44,7 +44,8 @@
     "README.md",
     "bin/",
     "src/",
-    "wasm/"
+    "wasm/ttf_woff2.js",
+    "wasm/ttf_woff2_bg.wasm"
   ],
   "scripts": {
     "demo": "npx serve demo",
