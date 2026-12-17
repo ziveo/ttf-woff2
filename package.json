@@ -1,6 +1,6 @@
 {
   "name": "ttf-woff2",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Zero-dependency pure-Rust WASM TTF/OTF to WOFF2 converter and font inspector (Brotli Q11 + SIMD128)",
   "type": "module",
   "license": "MIT",
